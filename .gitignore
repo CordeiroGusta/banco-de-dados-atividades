@@ -17,7 +17,6 @@ undo_002
 *.pid
 *.sock
 
-*.sql
 *.sql.gz
 *.sql.tar.gz
 *.sql.zip
