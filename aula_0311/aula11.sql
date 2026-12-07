@@ -104,3 +104,158 @@ values
 
 select * from tb_books;
 select count(*) from tb_books;
+
+/* Etapa 2 — Inserção de novos livros */
+# 1. Insira o livro “A Montanha Mágica”, de Thomas Mann, publicado em 1924, utilizando o `id = 72` e marcando-o como disponível.
+insert into 
+	tb_books (book_id, title, author, publish_year, available)
+values
+	(72, 'A Montanha Mágica', 'Thomas Mann', 1924, true);
+
+select * from tb_books
+where book_id = 72;
+
+# 2. Insira o livro “O Lobo da Estepe”, de Hermann Hesse, publicado em 1927, utilizando o `id = 73` e marcando-o como indisponível.
+insert into 
+	tb_books (book_id, title, author, publish_year, available)
+values
+	(73, 'O Lobo da Estepe', 'Hermann Hesse', 1927, false);
+
+select * from tb_books
+where book_id = 73;
+
+# 3. Insira o livro “Solaris”, de Stanislaw Lem, publicado em 1961, utilizando o `id = 74`. Omita a coluna `disponivel` para utilizar seu valor padrão. Depois, consulte o registro para verificar a disponibilidade.
+insert into 
+	tb_books (book_id, title, author, publish_year)
+values
+	(74, 'Solaris', 'Stanislaw Lem', 1961);
+    
+select * from 
+	tb_books
+where book_id = 74; -- 0 = false
+
+# 4. Insira o livro “O Som e a Fúria”, de William Faulkner, publicado em 1929, utilizando o `id = 75` e marcando-o como disponível.
+insert into tb_books
+	(book_id, title, author, publish_year, available)
+values
+	(75, 'O Som e a Fúria', 'William Faulkner', 1929, true);
+    
+ select * from
+ 	tb_books
+where book_id = 75;
+
+# 5. Insira um livro fictício do autor Albert Camus, utilizando o `id = 76`, o título “Horizontes do Amanhã”, o ano de publicação 2020 e a disponibilidade `FALSE`.
+insert into tb_books
+   (book_id, title, author, publish_year, available)
+values
+   (76, 'Horizontes do Amanhã', 'Albert Camus', 2020, false);
+   
+select * from tb_books
+where book_id = 76;
+
+
+/* Etapa 3 — Consultas e análise do catálogo */
+# 9.  Conte quantos livros estão disponíveis para empréstimo neste momento:
+select
+   count(*) as available_books
+from tb_books
+where available = 1; -- 1 = true
+
+# 10. Liste cada autor e sua quantidade de registros cadastrados. Ordene da maior para a menor quantidade e, em caso de empate, pelo nome do autor em ordem alfabética. Considere os registros duplicados na contagem:
+select
+	author,
+    count(*) as books
+from tb_books
+group by author
+order by books desc;
+
+-- Just to make sure
+select * from tb_books
+where author like 'Eça de Queirós';
+
+# 11. Encontre o livro ou os livros com o menor ano de publicação da tabela. Utilize uma subquery com `MIN`:
+select * from
+	tb_books
+where publish_year in (select min(publish_year) from tb_books);
+
+# 12. Identifique os autores que possuem mais de dois registros cadastrados. Exiba o nome do autor e a quantidade, utilizando `GROUP BY` e `HAVING`:
+select
+	author,
+    count(*) as books
+from tb_books
+group by author
+having books > 2;
+
+/* Etapa 4 — Atualizações básicas */
+# 13. Marque o livro “Dom Casmurro” como indisponível:
+select * from -- "Querying" first just to make sure
+   tb_books
+where title = 'Dom Casmurro'
+and available = true; -- id = 1
+
+-- using transactions for good practice
+begin;
+	update tb_books
+    set available = false
+    where book_id = 1
+    and available = true;
+commit;
+
+select * from -- The update was successfull, so changing rollback to commit
+   tb_books
+where title = 'Dom Casmurro'; -- available = 0 (false)
+
+# 14. Corrija para 1891 o ano de publicação de todos os registros cujo título seja “O Cortiço”, incluindo o cadastro duplicado:
+select * from 
+   tb_books
+where title = "O Cortiço";  -- id´s: 3, 71
+
+begin;
+   update tb_books
+   set publish_year = 1891
+   where book_id in (3, 71);
+commit;
+
+# 15. Marque o livro “Vidas Secas”, identificado pelo `id = 6`, como disponível:
+select * from
+   tb_books
+where book_id = 6;
+
+begin;
+   update tb_books
+   set available = 1
+   where book_id = 6;
+commit;
+
+# 16. Atualize o nome do autor “George Orwell” para “George Orwell (Verificado)” em todas as suas obras:
+select * from
+   tb_books
+where author like '%George Orwell%';  -- ids: 14, 15
+
+begin;
+   update tb_books
+   set author = 'George Orwell (Verificado)'
+   where book_id in (14, 15);
+commit;
+
+# 17. Marque todos os livros do autor Fiódor Dostoiévski como disponíveis:
+select * from
+   tb_books
+where author like '%Fiódor Dostoiévski%'; -- ids: 46, 47
+
+begin;
+   update tb_books
+   set available = true
+   where book_id in (46, 47);
+commit;
+
+# 18. Atualize o título do livro com `id = 18` para “O Senhor dos Anéis: A Sociedade do Anel”:
+select * from
+   tb_books
+ where book_id = 18; 
+
+begin;
+  update tb_books
+  set title = 'O Senhor dos Anéis: A Sociedade do Anel'
+  where book_id = 18;
+commit;
