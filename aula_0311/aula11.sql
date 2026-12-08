@@ -259,3 +259,289 @@ begin;
   set title = 'O Senhor dos Anéis: A Sociedade do Anel'
   where book_id = 18;
 commit;
+
+/* Etapa 5 — Atualizações com filtros e subqueries */
+# 19. Marque como indisponíveis os livros da autora J.K. Rowling publicados antes de 1999:
+select * from
+   tb_books
+where author = 'J.K. Rowling'
+and publish_year < 1999;
+
+begin;
+   update tb_books
+   set available = false
+   where author = 'J.K. Rowling'
+   and publish_year < 1999;
+commit;
+
+# 20. Torne disponíveis os livros indisponíveis publicados entre 1950 e 2000, incluindo os limites:
+select * from
+   tb_books
+where available = false
+and publish_year between 1950 and 2000;
+
+begin;
+   update tb_books
+   set available = true
+   where available = false
+   and publish_year between 1950 and 2000;
+commit;
+
+# 21. Marque todos os livros do autor Victor Hugo como indisponíveis, usando subquery no WHERE:
+select * from
+   tb_books
+where book_id in (select book_id from (select book_id from tb_books where author = 'Victor Hugo') as t);
+
+begin;
+   update tb_books
+   set available = false
+   where book_id in (select book_id from (select book_id from tb_books where author = 'Victor Hugo') as t);
+commit;
+
+# 22. Torne disponíveis os livros indisponíveis publicados entre 1930 e 1950, usando subquery no WHERE:
+select * from
+   tb_books
+where book_id in (
+   select book_id from (
+      select book_id from tb_books
+      where available = false
+      and publish_year between 1930 and 1950
+   ) as t
+);
+
+begin;
+   update tb_books
+   set available = true
+   where book_id in (
+      select book_id from (
+         select book_id from tb_books
+         where available = false
+         and publish_year between 1930 and 1950
+      ) as t
+   );
+commit;
+
+# 23. Marque como disponíveis todos os livros de autores cujo nome contenha "Kafka":
+select * from
+   tb_books
+where author like '%Kafka%';
+
+begin;
+   update tb_books
+   set available = true
+   where author like '%Kafka%';
+commit;
+
+# 24. Marque como indisponíveis os livros dos autores Dan Brown, George Orwell (Verificado) e H.G. Wells:
+select * from
+   tb_books
+where author in ('Dan Brown', 'George Orwell (Verificado)', 'H.G. Wells');
+
+begin;
+   update tb_books
+   set available = false
+   where author in ('Dan Brown', 'George Orwell (Verificado)', 'H.G. Wells');
+commit;
+
+# 25. Disponibilize todas as obras publicadas de 1930 a 1969, independentemente do status atual:
+select * from
+   tb_books
+where publish_year between 1930 and 1969;
+
+begin;
+   update tb_books
+   set available = true
+   where publish_year between 1930 and 1969;
+commit;
+
+# 26. Atualize para "Autor Revisado" o autor de todas as obras cujo nome contenha "Tolstói":
+select * from
+   tb_books
+where author like '%Tolstói%';
+
+begin;
+   update tb_books
+   set author = 'Autor Revisado'
+   where author like '%Tolstói%';
+commit;
+
+# 27. Marque como indisponíveis os livros publicados antes de 1950 ou cujo título contenha "Mundo":
+select * from
+   tb_books
+where publish_year < 1950
+or title like '%Mundo%';
+
+begin;
+   update tb_books
+   set available = false
+   where publish_year < 1950
+   or title like '%Mundo%';
+commit;
+
+# 28. Garanta que os livros de IDs 3, 6, 11, 18 e 45 estejam disponíveis:
+select * from
+   tb_books
+where book_id in (3, 6, 11, 18, 45);
+
+begin;
+   update tb_books
+   set available = true
+   where book_id in (3, 6, 11, 18, 45);
+commit;
+
+# 29. Acrescente " (Coleção Especial)" ao título dos livros que contenham "Senhor" ou "Nárnia":
+select * from
+   tb_books
+where title like '%Senhor%'
+or title like '%Nárnia%';
+
+begin;
+   update tb_books
+   set title = concat(title, ' (Coleção Especial)')
+   where title like '%Senhor%'
+   or title like '%Nárnia%';
+commit;
+
+select * from
+   tb_books
+where title like '%(Coleção Especial)%'; -- conferindo o resultado
+
+
+/* Etapa 6 — Exclusões específicas e com múltiplas condições */
+
+# 30. Exclua o livro "O Código Da Vinci":
+select * from
+   tb_books
+where title = 'O Código Da Vinci';
+
+begin;
+   delete from tb_books
+   where title = 'O Código Da Vinci';
+commit;
+
+# 31. Exclua todos os livros indisponíveis do autor H.G. Wells:
+select * from
+   tb_books
+where author = 'H.G. Wells'
+and available = false;
+
+begin;
+   delete from tb_books
+   where author = 'H.G. Wells'
+   and available = false;
+commit;
+
+# 32. Remova todos os livros do autor Eça de Queirós:
+select * from
+   tb_books
+where author = 'Eça de Queirós';
+
+begin;
+   delete from tb_books
+   where author = 'Eça de Queirós';
+commit;
+
+# 33. Exclua todos os livros cujo ano de publicação seja menor que zero:
+select * from
+   tb_books
+where publish_year < 0;
+
+begin;
+   delete from tb_books
+   where publish_year < 0;
+commit;
+
+# 34. Remova os livros disponíveis do autor José de Alencar:
+select * from
+   tb_books
+where author = 'José de Alencar'
+and available = true;
+
+begin;
+   delete from tb_books
+   where author = 'José de Alencar'
+   and available = true;
+commit;
+
+# 35. Remova todos os livros indisponíveis dos autores Victor Hugo e Franz Kafka:
+select * from
+   tb_books
+where author in ('Victor Hugo', 'Franz Kafka')
+and available = false;
+
+begin;
+   delete from tb_books
+   where author in ('Victor Hugo', 'Franz Kafka')
+   and available = false;
+commit;
+
+# 36. Remova os livros indisponíveis publicados entre 1800 e 1900, incluindo os limites:
+select * from
+   tb_books
+where available = false
+and publish_year between 1800 and 1900;
+
+begin;
+   delete from tb_books
+   where available = false
+   and publish_year between 1800 and 1900;
+commit;
+
+# 37. Exclua todos os registros indisponíveis publicados antes de 1900:
+select * from
+   tb_books
+where available = false
+and publish_year < 1900;
+
+begin;
+   delete from tb_books
+   where available = false
+   and publish_year < 1900;
+commit;
+
+# 38. Exclua os livros indisponíveis publicados a partir do ano 2000:
+select * from
+   tb_books
+where available = false
+and publish_year >= 2000;
+
+begin;
+   delete from tb_books
+   where available = false
+   and publish_year >= 2000;
+commit;
+
+
+/* Etapa 7 — Exclusão com subquery e coleção temática */
+
+# 39. Exclua todos os livros dos autores que possuem mais de dois registros cadastrados:
+select
+   author,
+   count(*) as books
+from tb_books
+group by author
+having count(*) > 2; -- conferindo os autores antes de excluir
+
+begin;
+   delete from tb_books
+   where author in (
+      select author from (
+         select author
+         from tb_books
+         group by author
+         having count(*) > 2
+      ) as t
+   );
+commit;
+
+# 40. Exclua todos os registros cujo autor não contenha "J.K. Rowling":
+select * from
+   tb_books
+where author not like '%J.K. Rowling%';
+
+begin;
+   delete from tb_books
+   where author not like '%J.K. Rowling%';
+commit;
+
+select * from tb_books; -- devem restar somente os 2 livros da J.K. Rowling
