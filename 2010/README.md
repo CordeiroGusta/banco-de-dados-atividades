@@ -51,9 +51,3 @@ A categoria **Papelaria** deve receber prioridade de reposição. Ela tem o meno
 **Móveis** vem logo em seguida, com 18 unidades (também "Reposição urgente") e a Estante Compacta zerada. Como Móveis tem preço médio alto (cerca de R$ 532) e Papelaria tem preço baixo (cerca de R$ 47), repor Papelaria é mais barato e resolve o risco de ruptura mais rápido.
 
 **Games** (25 unidades) fica em "Atenção", e as demais categorias estão com estoque confortável.
-
-## Como executar
-
-1. Execute o script `insert_dados.sql` para criar o banco e popular a tabela.
-2. Execute o arquivo com as consultas das missões.
-3. Confira o resultado do desafio final com a tabela acima.
